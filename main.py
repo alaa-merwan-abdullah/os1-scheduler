@@ -128,22 +128,50 @@ def calculate_averages(metrics):
     return avg_waiting, avg_turnaround, avg_response
 
     print()
+
+def print_metrics_table(metrics):
+    print("\nProcess | Finish | Turnaround | Waiting | Response")
+    print("-" * 55)
+
+    for p in metrics:
+        print("{:<7} | {:<6} | {:<10} | {:<7} | {:<8}".format(
+            p["name"],
+            p["finish"],
+            p["turnaround"],
+            p["waiting"],
+            p["response"]
+        ))
+   
+def compare_algorithms(fcfs_avg, priority_avg):
+    names = ["Waiting", "Turnaround", "Response"]
+
+    for i in range(3):
+        if fcfs_avg[i] < priority_avg[i]:
+            print(names[i], ": FCFS is better")
+        elif priority_avg[i] < fcfs_avg[i]:
+            print(names[i], ": Priority is better")
+        else:
+            print(names[i], ": Both are equal")
+
 if __name__ == "__main__":
     processes = read_processes("input.txt")
 
-    fcfs_results = fcfs(processes)
-    priority_results = priority_scheduling(processes)
+    for name, algorithm in [
+        ("FCFS", fcfs),
+        ("Priority", priority_scheduling)
+    ]:
+        results = algorithm(processes)
+        metrics = calculate_metrics(processes, results)
 
-    print("FCFS:")
-    print_gantt_chart(fcfs_results)
+        print("\n", name)
+        print_gantt_chart(results)
+        print_metrics_table(metrics)
 
-    print("\nPriority Scheduling:")
-    print_gantt_chart(priority_results)
-    priority_metrics = calculate_metrics(processes, priority_results)
-
-    avg_waiting, avg_turnaround, avg_response = calculate_averages(priority_metrics)
-
-    print("\nPriority Averages:")
-    print("Average Waiting Time:", round(avg_waiting, 2))
-    print("Average Turnaround Time:", round(avg_turnaround, 2))
-    print("Average Response Time:", round(avg_response, 2))   
+        avg = calculate_averages(metrics)
+        print("Average Waiting:", round(avg[0], 2))
+        print("Average Turnaround:", round(avg[1], 2))
+        print("Average Response:", round(avg[2], 2))
+        print("\nAlgorithm Comparison:")
+        fcfs_avg = calculate_averages(calculate_metrics(processes, fcfs(processes)))
+        priority_avg = calculate_averages(calculate_metrics(processes, priority_scheduling(processes)))
+        compare_algorithms(fcfs_avg, priority_avg)
