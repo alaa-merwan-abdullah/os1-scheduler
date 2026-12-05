@@ -95,15 +95,35 @@ def calculate_metrics(processes, results):
 
     return metrics
 
+def print_gantt_chart(results):
+    print("\nGantt Chart:")
+
+    if not results:
+        return
+
+    current_time = 0
+
+    print("|", end="")
+    print("0", end="")
+
+    for item in results:
+        if current_time < item["start"]:
+            print(" | IDLE | {}".format(item["start"]), end="")
+
+        print(" | {} | {}".format(
+            item["name"], item["finish"]), end="")
+
+        current_time = item["finish"]
+
+    print()
 if __name__ == "__main__":
     processes = read_processes("input.txt")
 
     fcfs_results = fcfs(processes)
+    priority_results = priority_scheduling(processes)
 
-    metrics = calculate_metrics(processes, fcfs_results)
+    print("FCFS:")
+    print_gantt_chart(fcfs_results)
 
-    print("FCFS TEST")
-    for item in metrics:
-        print(item)
-
-    print("Number of processes:", len(processes))
+    print("\nPriority Scheduling:")
+    print_gantt_chart(priority_results)
