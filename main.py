@@ -115,6 +115,18 @@ def print_gantt_chart(results):
 
         current_time = item["finish"]
 
+def calculate_averages(metrics):
+    count = len(metrics)
+
+    if count == 0:
+        return 0, 0, 0
+
+    avg_waiting = sum(p["waiting"] for p in metrics) / count
+    avg_turnaround = sum(p["turnaround"] for p in metrics) / count
+    avg_response = sum(p["response"] for p in metrics) / count
+
+    return avg_waiting, avg_turnaround, avg_response
+
     print()
 if __name__ == "__main__":
     processes = read_processes("input.txt")
@@ -127,3 +139,11 @@ if __name__ == "__main__":
 
     print("\nPriority Scheduling:")
     print_gantt_chart(priority_results)
+    priority_metrics = calculate_metrics(processes, priority_results)
+
+    avg_waiting, avg_turnaround, avg_response = calculate_averages(priority_metrics)
+
+    print("\nPriority Averages:")
+    print("Average Waiting Time:", round(avg_waiting, 2))
+    print("Average Turnaround Time:", round(avg_turnaround, 2))
+    print("Average Response Time:", round(avg_response, 2))   
